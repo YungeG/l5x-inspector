@@ -1,0 +1,402 @@
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="35.01" TargetName="PLC100_Mashing" TargetType="Controller" ContainsContext="false" ExportDate="Wed Dec 09 15:17:28 2026" ExportOptions="NoRawData L5KData DecoratedData ForceProtectedEncoding AllProjDocTrans">
+  <Controller Use="Target" Name="PLC100_Mashing" ProcessorType="1756-L83ES" MajorRev="35" MinorRev="11" ProjectCreationDate="Sat Jul 06 06:21:18 2024" LastModifiedDate="Fri Jul 25 03:28:47 2025" SFCExecutionControl="CurrentActive" SFCRestartPosition="MostRecent" SFCLastScan="DontScan" ProjectSN="16#0144_5566" MatchProjectToController="false" CanUseRPIFromProducer="false" InhibitAutomaticFirmwareUpdate="0" PassThroughConfiguration="EnabledWithAppend" DownloadProjectDocumentationAndExtendedProperties="true" DownloadProjectCustomProperties="true" ReportMinorOverflow="false" AutoDiagsEnabled="false" WebServerEnabled="false">
+    <DataTypes>
+      <DataType Name="STRING_20" Family="StringFamily" Class="User">
+        <Members>
+          <Member Name="LEN" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+          <Member Name="DATA" DataType="SINT" Dimension="20" Radix="ASCII" Hidden="false" ExternalAccess="Read/Write"/>
+        </Members>
+      </DataType>
+      <DataType Name="Milling_Silos" Family="NoFamily" Class="User">
+        <Members>
+          <Member Name="SIL_110_Mode" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+            <Description>
+Operation Mode for SIL-110/SIL-125: 0 = Out of Service, 1 = Top Off Mode, 2 = Runout Mode, 3 = Scaled Grain Mode
+</Description>
+          </Member>
+          <Member Name="SIL_115_Mode" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+            <Description>
+Operation Mode for SIL-115/SIL-135: 0 = Out of Service, 1 = Top Off Mode, 2 = Runout Mode, 3 = Scaled Grain Mode
+</Description>
+          </Member>
+          <Member Name="SIL_120_Mode" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+            <Description>
+Operation Mode for SIL-120/SIL-145: 0 = Out of Service, 1 = Top Off Mode, 2 = Runout Mode, 3 = Scaled Grain Mode
+</Description>
+          </Member>
+        </Members>
+      </DataType>
+      <DataType Name="DescList" Family="NoFamily" Class="User">
+        <Description>
+Code / Description List Entry
+</Description>
+        <Members>
+          <Member Name="Code" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+            <Description>
+Code for which to look up Description
+</Description>
+          </Member>
+          <Member Name="Desc" DataType="STRING_40" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+            <Description>
+Description for given Code
+</Description>
+          </Member>
+        </Members>
+      </DataType>
+      <DataType Name="STRING_40" Family="StringFamily" Class="User">
+        <Members>
+          <Member Name="LEN" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+          <Member Name="DATA" DataType="SINT" Dimension="40" Radix="ASCII" Hidden="false" ExternalAccess="Read/Write"/>
+        </Members>
+      </DataType>
+      <DataType Name="PLCCOMS" Family="NoFamily" Class="User">
+        <Members>
+          <Member Name="ZZZZZZZZZZPLCCOMS0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+          <Member Name="PLC_Online" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPLCCOMS0" BitNumber="0" ExternalAccess="Read/Write"/>
+          <Member Name="PLC_Connection_Faulted" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPLCCOMS0" BitNumber="1" ExternalAccess="Read/Write"/>
+        </Members>
+      </DataType>
+      <DataType Name="Mash_To_Fermenter_Data" Family="NoFamily" Class="User">
+        <Members>
+          <Member Name="BatchID" DataType="STRING" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write"/>
+          <Member Name="CookIndex" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+          <Member Name="Fermenter" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+        </Members>
+      </DataType>
+    </DataTypes>
+    <Modules>
+      <Module CatalogNumber="RHINOBP-DRIVE-PERIPHERAL-MODULE" Vendor="1" ProductType="0" ProductCode="28" Major="4" Minor="1" ParentModule="XFV_080" ParentModPortId="1" Inhibited="false" MajorFault="false"><Ports>
+<Port Id="2" Address="1" Type="RhinoBP" Upstream="true"/>
+</Ports>
+</Module>
+      <Module CatalogNumber="RHINOBP-DRIVE-PERIPHERAL-MODULE" Vendor="1" ProductType="0" ProductCode="28" Major="1" Minor="1" ParentModule="PMP_2020_2021" ParentModPortId="1" Inhibited="false" MajorFault="false"><Ports>
+<Port Id="2" Address="13" Type="RhinoBP" Upstream="true"/>
+</Ports>
+</Module>
+      <Module CatalogNumber="RHINOBP-DRIVE-PERIPHERAL-MODULE" Vendor="1" ProductType="0" ProductCode="28" Major="4" Minor="1" ParentModule="CONV_140" ParentModPortId="1" Inhibited="false" MajorFault="false"><Ports>
+<Port Id="2" Address="1" Type="RhinoBP" Upstream="true"/>
+</Ports>
+</Module>
+      <Module Name="AGI_2014" CatalogNumber="CIP-1-150-9" Vendor="1" ProductType="150" ProductCode="9" Major="7" Minor="1" ParentModule="PLC100_EN4TR" ParentModPortId="2" Inhibited="false" MajorFault="false">
+        <Ports/>
+      </Module>
+      <Module Name="CONV_155" CatalogNumber="CIP-1-150-9" Vendor="1" ProductType="150" ProductCode="9" Major="7" Minor="1" ParentModule="PLC100_EN4TR" ParentModPortId="2" Inhibited="false" MajorFault="false">
+        <Ports/>
+      </Module>
+      <Module Name="DO_ECP101_B_1" CatalogNumber="5094-OB16/A" Vendor="1" ProductType="7" ProductCode="399" Major="2" Minor="1" ParentModule="ENET_ECP101_B_0" ParentModPortId="1" Inhibited="false" MajorFault="false"><Ports>
+<Port Id="1" Address="1" Type="5094" Upstream="true"/>
+</Ports>
+</Module>
+      <Module Name="Local" CatalogNumber="1756-L83ES" Vendor="1" ProductType="14" ProductCode="213" Major="35" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="true">
+        <Ports/>
+      </Module>
+      <Module Name="DO_ECP102_B_6" CatalogNumber="CIP-1-7-401" Vendor="1" ProductType="7" ProductCode="401" Major="2" Minor="1" ParentModule="ENET_ECP102_B_0" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <Ports/>
+      </Module>
+      <Module Name="AI_ECP100_C_3" CatalogNumber="CIP-1-115-322" Vendor="1" ProductType="115" ProductCode="322" Major="3" Minor="1" ParentModule="ENET_ECP100_C_0" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <Ports/>
+      </Module>
+      <Module CatalogNumber="RHINOBP-DRIVE-PERIPHERAL-MODULE" Vendor="1" ProductType="0" ProductCode="28" Major="2" Minor="7" ParentModule="PMP_2020_2021" ParentModPortId="1" Inhibited="false" MajorFault="false"><Ports>
+<Port Id="2" Address="3" Type="RhinoBP" Upstream="true"/>
+</Ports>
+</Module>
+    </Modules>
+    <Tags>
+      <Tag Name="SV_0401" TagType="Base" DataType="Discrete_Valve" Radix="NullType" ExternalAccess="Read/Write">
+        <Description>
+SILO #4 GATE #1
+</Description>
+      </Tag>
+      <Tag Name="Receiving" TagType="Base" DataType="Area_Program" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="CONV_015" TagType="Base" DataType="PF755_VFD_E_ENET" Radix="NullType" ExternalAccess="Read/Write">
+        <Description>
+CONV_015 Recieving Elevator Leg
+</Description>
+      </Tag>
+      <Tag Name="TCV_2015A_PID_CurrentMins" TagType="Base" DataType="REAL" Radix="Float" ExternalAccess="Read/Write">
+        <Description>
+Aliased to PID.MINS
+</Description>
+      </Tag>
+      <Tag Name="TCV_2025A_PID_CurrentMinCV" TagType="Base" DataType="REAL" Radix="Float" ExternalAccess="Read/Write">
+        <Description>
+Aliased to PID.MINCV= Min Aliased to PID.MAXCV = max CV value (corresponding to 0%)
+</Description>
+      </Tag>
+      <Tag Name="TCV_2015B_PID_CurrentMaxs" TagType="Base" DataType="REAL" Radix="Float" ExternalAccess="Read/Write">
+        <Description>
+Aliased to TCV_2015B.PID.MAXS
+</Description>
+      </Tag>
+      <Tag Name="TCV_2025B_PID_CurrentPVDB" TagType="Base" DataType="REAL" Radix="Float" ExternalAccess="Read/Write">
+        <Description>
+Aliased to PID.PVDB = PV Alarm deadband in Scaled PV units
+</Description>
+      </Tag>
+      <Tag Name="TCV_2015B_PID_CurrentMaxCV" TagType="Base" DataType="REAL" Radix="Float" ExternalAccess="Read/Write">
+        <Description>
+Aliased to PID.MAXCV = max CV value (corresponding to 100%)
+</Description>
+      </Tag>
+      <Tag Name="TCV_2015B_PID_CurrentPVL" TagType="Base" DataType="REAL" Radix="Float" ExternalAccess="Read/Write">
+        <Description>
+Aliased to PID.PVL = PV Alarm low
+</Description>
+      </Tag>
+      <Tag Name="TCV_2015A_PID_CurrentMaxCV" TagType="Base" DataType="REAL" Radix="Float" ExternalAccess="Read/Write">
+        <Description>
+Aliased to PID.MAXCV = max CV value (corresponding to 100%)
+</Description>
+      </Tag>
+      <Tag Name="Cooker1_Drop_EarlyPermissive" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_EarlyDrop_Enable" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker2_EarlyDrop_Enable" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker2_Drop_EarlyPermissive" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker2_HeatOffset" TagType="Base" DataType="DINT" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker2_OffsetActual" TagType="Base" DataType="REAL" Radix="Float" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_Recipe_Trigger" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+        <Description>
+Trigger Tag to be used by MES to Load the next cook recipe
+</Description>
+      </Tag>
+      <Tag Name="Cooker2_Recipe_Trigger" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+        <Description>
+Trigger tag to be used by MES to load next recipe
+</Description>
+      </Tag>
+      <Tag Name="Cooker2_Steam_Step_Conf_Needed" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write" Dimensions="64"/>
+      <Tag Name="Cooker1_Steam_Step_OK" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write" Dimensions="64"/>
+      <Tag Name="MashCooler" TagType="Base" DataType="Program_MashCooler" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_Recipe" TagType="Base" DataType="Recipe" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker2_Recipe" TagType="Base" DataType="Recipe" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker" TagType="Base" DataType="Program_Cooker" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_Actual" TagType="Base" DataType="Cook_Actuals" Radix="NullType" ExternalAccess="Read/Write" Dimensions="37"/>
+      <Tag Name="Temp_Cooker_1_Next_Recipe" TagType="Base" DataType="Recipe" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Temp_Cooker_2_Next_Recipe" TagType="Base" DataType="Recipe" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_Steam_Step_Conf_Needed" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write" Dimensions="64"/>
+      <Tag Name="Cooker2_Actual" TagType="Base" DataType="Cook_Actuals" Radix="NullType" ExternalAccess="Read/Write" Dimensions="37"/>
+      <Tag Name="Cooker1" TagType="Base" DataType="Program_Cooker" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker2" TagType="Base" DataType="Program_Cooker" Radix="NullType" ExternalAccess="Read/Write">
+        <Description>
+Cooker2 Wheat drop runOut Sequence
+</Description>
+      </Tag>
+      <Tag Name="MashCooler_Steam" TagType="Base" DataType="Program_AreaName" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_Grain_Additions" TagType="Base" DataType="Grain_Addition_Averages" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker2_Steam_Step_OK" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write" Dimensions="64"/>
+      <Tag Name="MashWater" TagType="Base" DataType="Program_AreaName" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker2_Last_Recipe" TagType="Base" DataType="Recipe" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_Last_Recipe" TagType="Base" DataType="Recipe" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_Parameters" TagType="Base" DataType="RecipeParameters" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker2_Parameters" TagType="Base" DataType="RecipeParameters" Radix="NullType" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_HeatHold_Enabled" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_HeatHold_Enabled01" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_HeatHold_Enabled03" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_HeatHold_Enabled02" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker1_HeatHold_Enabled04" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Cooker02_Malt_Weight_OverSP" TagType="Base" DataType="REAL" Radix="Float" ExternalAccess="Read/Write"/>
+    </Tags>
+    <Programs>
+      <Program Name="MashCooler_AutoLogic" TestEdits="false" MainRoutineName="MainRoutine" Disabled="false" UseAsFolder="false">
+        <Tags>
+          <Tag Name="TOT_01" TagType="Base" DataType="TOTALIZER" Radix="NullType" ExternalAccess="Read/Write">
+            <Description>
+This step needs to be evaluated for necessity... we can likely remove but need to validate no alterior affects
+
+Patrick Mannion
+</Description>
+          </Tag>
+          <Tag Name="PIDE_01" TagType="Base" DataType="PID_ENHANCED" Radix="NullType" ExternalAccess="Read/Write">
+            <Description>
+This step needs to be evaluated for necessity... we can likely remove but need to validate no alterior affects
+
+Patrick Mannion
+</Description>
+          </Tag>
+        </Tags>
+        <Routines>
+          <Routine Name="_04_HMI" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N">
+                <Comment>Step 3:
+Spare Step Now
+</Comment>
+                <Text>XIC(MashCooler.BIT_Logic[0].6)OTE(MashCooler.STATUS_BIT_HMI[0].13);</Text>
+              </Rung>
+              <Rung Number="1" Type="N">
+                <Text>XIC(MashCooler.BIT_Logic[0].0)XIO(MashCooler.BIT_Logic[0].2)XIO(MashCooler.BIT_Logic[0].8)OTE(MashCooler.BIT_HMI[0].15);</Text>
+              </Rung>
+              <Rung Number="2" Type="N">
+                <Text>XIC(MashCooler.BIT_Logic[0].2)OTE(MashCooler.BIT_HMI[0].16);</Text>
+              </Rung>
+              <Rung Number="3" Type="N">
+                <Text>XIC(MashCooler.BIT_Logic[0].4)OTE(MashCooler.BIT_HMI[0].17);</Text>
+              </Rung>
+              <Rung Number="4" Type="N">
+                <Text>XIC(MashCooler.BIT_Logic[0].0)XIC(MashCooler.BIT_Logic[0].2)OTE(MashCooler.BIT_HMI[0].18);</Text>
+              </Rung>
+              <Rung Number="5" Type="N">
+                <Text>XIC(MashCooler.BIT_Logic[0].2)EQU(MashCooler.Index,5)OTE(MashCooler.BIT_HMI[0].10);</Text>
+              </Rung>
+              <Rung Number="6" Type="N">
+                <Text>GRT(FIT_2038:I1.Process_variables_Totalizer_value_1,0)OTE(MashCooler.BIT_HMI[0].12);</Text>
+              </Rung>
+              <Rung Number="7" Type="N">
+                <Text>GRT(FIT_2038:I1.Process_variables_Totalizer_value_2,0)OTE(MashCooler.BIT_HMI[0].20);</Text>
+              </Rung>
+              <Rung Number="8" Type="N">
+                <Text>XIO(MashCooler.BIT_Logic[0].2)GRT(MashCooler.CTR_Logic[0].ACC,0)OTE(MashCooler.BIT_HMI[0].14);</Text>
+              </Rung>
+              <Rung Number="9" Type="N">
+                <Text>XIC(MashCooler_Steam.BIT_Logic[0].6)OTE(MashCooler_Steam.STATUS_BIT_HMI[0].13);</Text>
+              </Rung>
+              <Rung Number="10" Type="N">
+                <Text>XIC(MashCooler_Steam.BIT_Logic[0].0)XIO(MashCooler_Steam.BIT_Logic[0].2)XIO(MashCooler_Steam.BIT_Logic[0].8)OTE(MashCooler_Steam.BIT_HMI[0].15);</Text>
+              </Rung>
+              <Rung Number="11" Type="N">
+                <Text>XIC(MashCooler_Steam.BIT_Logic[0].2)OTE(MashCooler_Steam.BIT_HMI[0].16);</Text>
+              </Rung>
+              <Rung Number="12" Type="N">
+                <Text>XIC(MashCooler_Steam.BIT_Logic[0].4)OTE(MashCooler_Steam.BIT_HMI[0].17);</Text>
+              </Rung>
+              <Rung Number="13" Type="N">
+                <Text>XIC(MashCooler_Steam.BIT_Logic[0].0)XIC(MashCooler_Steam.BIT_Logic[0].2)OTE(MashCooler_Steam.BIT_HMI[0].18);</Text>
+              </Rung>
+              <Rung Number="14" Type="N">
+                <Text>MOV(MashCooler_Steam.SP_HMI[0],MashCooler_Steam.SP_Logic[0]);</Text>
+              </Rung>
+              <Rung Number="15" Type="N">
+                <Text>MUL(MashCooler_Steam.SP_HMI[1],60000,MashCooler_Steam.SP_Logic[2]);</Text>
+              </Rung>
+              <Rung Number="16" Type="N">
+                <Text>[XIO(MashCooler.BIT_Logic[0].2) MOV(0,MashCooler.BIT_HMI[5]) ,XIC(MashCooler.BIT_Logic[0].2) [EQU(MashCooler.Index,12) ,XIC(MashCooler.BIT_HMI[0].19) ] MOV(FIT_2038:I1.Process_variables_Totalizer_value_2,MashCooler.BIT_HMI[5]) ];</Text>
+              </Rung>
+              <Rung Number="17" Type="N">
+                <Text>MOV(Fermenter_Filling_Current_Recipe,Produced_To_Fermentation.String[3]);</Text>
+              </Rung>
+              <Rung Number="18" Type="N">
+                <Text>XIC(MashCooler.BIT_Logic[0].2)EQU(MashCooler.Index,5)EQU(MashCooler.STATUS_HMI[0],3)XIC(MashCooler.BIT_Logic[1].3)MOV(Consumed_From_Fermentation.Word[1],MashCooler.STATUS_HMI[1]);</Text>
+              </Rung>
+              <Rung Number="19" Type="N">
+                <Text>XIC(MashCooler.BIT_HMI[0].22)OTE(MashCooler.BIT_Logic[0].22);</Text>
+              </Rung>
+            </RLLContent>
+          </Routine>
+          <Routine Name="MainRoutine" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N">
+                <Comment>Step 3:
+Spare Step Now
+</Comment>
+                <Text>JSR(_01_Alarm_Logic,0);</Text>
+              </Rung>
+              <Rung Number="1" Type="N">
+                <Text>JSR(_02_Enable_Logic,0);</Text>
+              </Rung>
+              <Rung Number="2" Type="N">
+                <Text>JSR(_03_Control_Logic,0);</Text>
+              </Rung>
+              <Rung Number="3" Type="N">
+                <Text>JSR(_03_Steam_Control_Logic,0);</Text>
+              </Rung>
+              <Rung Number="4" Type="N">
+                <Text>JSR(_04_HMI,0);</Text>
+              </Rung>
+              <Rung Number="5" Type="N">
+                <Text>JSR(_05_Analog_Input,0);</Text>
+              </Rung>
+              <Rung Number="6" Type="N">
+                <Text>JSR(_06_Digital_Inputs,0);</Text>
+              </Rung>
+            </RLLContent>
+          </Routine>
+          <Routine Name="Test_PIDE" Type="FBD"/>
+        </Routines>
+      </Program>
+      <Program Name="Cooker_1_AutoLogic" TestEdits="false" MainRoutineName="MainRoutine" Disabled="false" UseAsFolder="false">
+        <Tags>
+          <Tag Name="REH_0802001" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+            <Description>
+Step 2 needs a confirmation from the HMI. Latching BIT_Logic[0].7 will have the confirmation popup appear as soon as it enters the step needing a confirmation but it won't go to the next step until it's confirmed and all the variables have been met
+</Description>
+          </Tag>
+          <Tag Name="REH_0802002" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+            <Description>
+Step 2 needs a confirmation from the HMI. Latching BIT_Logic[0].7 will have the confirmation popup appear as soon as it enters the step needing a confirmation but it won't go to the next step until it's confirmed and all the variables have been met
+</Description>
+          </Tag>
+          <Tag Name="REH0802004" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+            <Description>
+Step 2 needs a confirmation from the HMI. Latching BIT_Logic[0].7 will have the confirmation popup appear as soon as it enters the step needing a confirmation but it won't go to the next step until it's confirmed and all the variables have been met
+</Description>
+          </Tag>
+          <Tag Name="Step_000" TagType="Base" DataType="SFC_STEP" Radix="NullType" ExternalAccess="Read/Write">
+            <Description>
+Step 2 needs a confirmation from the HMI. Latching BIT_Logic[0].7 will have the confirmation popup appear as soon as it enters the step needing a confirmation but it won't go to the next step until it's confirmed and all the variables have been met
+</Description>
+          </Tag>
+          <Tag Name="PIDE_01" TagType="Base" DataType="PID_ENHANCED" Radix="NullType" ExternalAccess="Read/Write">
+            <Description>
+Step 2 needs a confirmation from the HMI. Latching BIT_Logic[0].7 will have the confirmation popup appear as soon as it enters the step needing a confirmation but it won't go to the next step until it's confirmed and all the variables have been met
+</Description>
+          </Tag>
+        </Tags>
+        <Routines>
+          <Routine Name="_05_Analog_Inputs" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N">
+                <Comment>Stop Step Logic</Comment>
+                <Text>Analog_Input(LIT_2017,AI_ECP100_C_2.Ch00.Data,Cooker1.BIT_Logic[1].0,Cooker1.BIT_Logic[1].2);</Text>
+              </Rung>
+              <Rung Number="1" Type="N">
+                <Text>Analog_Input(TIT_2015,AI_ECP100_C_3.Ch02.Data,Cooker1.BIT_Logic[1].0,Cooker1.BIT_Logic[1].2);</Text>
+              </Rung>
+            </RLLContent>
+          </Routine>
+          <Routine Name="_02_Enable_Logic" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N">
+                <Comment>Stop Step Logic</Comment>
+                <Text>XIO(Cooker1.BIT_HMI[0].10)OTE(Cooker1.BIT_Logic[0].1);</Text>
+              </Rung>
+              <Rung Number="1" Type="N">
+                <Text>XIC(Cooker1.BIT_HMI[0].11)OTE(Cooker1.BIT_Logic[0].11);</Text>
+              </Rung>
+              <Rung Number="2" Type="N">
+                <Text>[EQU(Cooker1.Index,0) XIC(Cooker1_Recipe.Step[0].Heat_Enabled) ,EQU(Cooker1.Index,1) XIC(Cooker1_Recipe.Step[1].Heat_Enabled) ,EQU(Cooker1.Index,2) XIC(Cooker1_Recipe.Step[2].Heat_Enabled) ,EQU(Cooker1.Index,3) XIC(Cooker1_Recipe.Step[3].Heat_Enabled) ,EQU(Cooker1.Index,4) XIC(Cooker1_Recipe.Step[4].Heat_Enabled) ]OTE(Cooker1_HeatHold_Enabled01);</Text>
+              </Rung>
+              <Rung Number="3" Type="N">
+                <Text>[EQU(Cooker1.Index,5) XIC(Cooker1_Recipe.Step[5].Heat_Enabled) ,EQU(Cooker1.Index,6) XIC(Cooker1_Recipe.Step[6].Heat_Enabled) ,EQU(Cooker1.Index,7) XIC(Cooker1_Recipe.Step[7].Heat_Enabled) ,EQU(Cooker1.Index,8) XIC(Cooker1_Recipe.Step[8].Heat_Enabled) ,EQU(Cooker1.Index,9) XIC(Cooker1_Recipe.Step[9].Heat_Enabled) ]OTE(Cooker1_HeatHold_Enabled02);</Text>
+              </Rung>
+              <Rung Number="4" Type="N">
+                <Text>[EQU(Cooker1.Index,10) XIC(Cooker1_Recipe.Step[10].Heat_Enabled) ,EQU(Cooker1.Index,11) XIC(Cooker1_Recipe.Step[11].Heat_Enabled) ,EQU(Cooker1.Index,12) XIC(Cooker1_Recipe.Step[12].Heat_Enabled) ,EQU(Cooker1.Index,13) XIC(Cooker1_Recipe.Step[13].Heat_Enabled) ,EQU(Cooker1.Index,14) XIC(Cooker1_Recipe.Step[14].Heat_Enabled) ]OTE(Cooker1_HeatHold_Enabled03);</Text>
+              </Rung>
+              <Rung Number="5" Type="N">
+                <Text>[EQU(Cooker1.Index,15) XIC(Cooker1_Recipe.Step[15].Heat_Enabled) ,EQU(Cooker1.Index,16) XIC(Cooker1_Recipe.Step[16].Heat_Enabled) ,EQU(Cooker1.Index,17) XIC(Cooker1_Recipe.Step[17].Heat_Enabled) ,EQU(Cooker1.Index,18) XIC(Cooker1_Recipe.Step[18].Heat_Enabled) ,EQU(Cooker1.Index,19) XIC(Cooker1_Recipe.Step[19].Heat_Enabled) ]OTE(Cooker1_HeatHold_Enabled04);</Text>
+              </Rung>
+              <Rung Number="6" Type="N">
+                <Text>[XIC(Cooker1_HeatHold_Enabled01) ,XIC(Cooker1_HeatHold_Enabled02) ,XIC(Cooker1_HeatHold_Enabled03) ,XIC(Cooker1_HeatHold_Enabled04) ]OTE(Cooker1_HeatHold_Enabled);</Text>
+              </Rung>
+              <Rung Number="7" Type="N">
+                <Text>[EQU(Cooker1.Index,0) XIC(Cooker1_Recipe.Step[0].Cool_Enabled) ,EQU(Cooker1.Index,1) XIC(Cooker1_Recipe.Step[1].Cool_Enabled) ,EQU(Cooker1.Index,2) XIC(Cooker1_Recipe.Step[2].Cool_Enabled) ,EQU(Cooker1.Index,3) XIC(Cooker1_Recipe.Step[3].Cool_Enabled) ,EQU(Cooker1.Index,4) XIC(Cooker1_Recipe.Step[4].Cool_Enabled) ]OTE(Cooker1_CoolHold_Enabled01);</Text>
+              </Rung>
+              <Rung Number="8" Type="N">
+                <Text>[EQU(Cooker1.Index,5) XIC(Cooker1_Recipe.Step[5].Cool_Enabled) ,EQU(Cooker1.Index,6) XIC(Cooker1_Recipe.Step[6].Cool_Enabled) ,EQU(Cooker1.Index,7) XIC(Cooker1_Recipe.Step[7].Cool_Enabled) ,EQU(Cooker1.Index,8) XIC(Cooker1_Recipe.Step[8].Cool_Enabled) ,EQU(Cooker1.Index,9) XIC(Cooker1_Recipe.Step[9].Cool_Enabled) ]OTE(Cooker1_CoolHold_Enabled02);</Text>
+              </Rung>
+              <Rung Number="9" Type="N">
+                <Text>[EQU(Cooker1.Index,10) XIC(Cooker1_Recipe.Step[10].Cool_Enabled) ,EQU(Cooker1.Index,11) XIC(Cooker1_Recipe.Step[11].Cool_Enabled) ,EQU(Cooker1.Index,12) XIC(Cooker1_Recipe.Step[12].Cool_Enabled) ,EQU(Cooker1.Index,13) XIC(Cooker1_Recipe.Step[13].Cool_Enabled) ,EQU(Cooker1.Index,14) XIC(Cooker1_Recipe.Step[14].Cool_Enabled) ]OTE(Cooker1_CoolHold_Enabled03);</Text>
+              </Rung>
+              <Rung Number="10" Type="N">
+                <Text>[EQU(Cooker1.Index,15) XIC(Cooker1_Recipe.Step[15].Cool_Enabled) ,EQU(Cooker1.Index,16) XIC(Cooker1_Recipe.Step[16].Cool_Enabled) ,EQU(Cooker1.Index,17) XIC(Cooker1_Recipe.Step[17].Cool_Enabled) ,EQU(Cooker1.Index,18) XIC(Cooker1_Recipe.Step[18].Cool_Enabled) ,EQU(Cooker1.Index,19) XIC(Cooker1_Recipe.Step[19].Cool_Enabled) ]OTE(Cooker1_CoolHold_Enabled04);</Text>
+              </Rung>
+              <Rung Number="11" Type="N">
+                <Text>[XIC(Cooker1_CoolHold_Enabled01) ,XIC(Cooker1_CoolHold_Enabled02) ,XIC(Cooker1_CoolHold_Enabled03) ,XIC(Cooker1_CoolHold_Enabled04) ]OTE(Cooker1_CoolHold_Enabled);</Text>
+              </Rung>
+            </RLLContent>
+          </Routine>
+          <Routine Name="C_09_Cooker_Device_PIDE" Type="FBD"/>
+        </Routines>
+      </Program>
+    </Programs>
+  </Controller>
+</RSLogix5000Content>

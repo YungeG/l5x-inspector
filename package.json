@@ -1,0 +1,46 @@
+{
+  "name": "l5x-inspector",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI linter, destructive-write tag cross-reference (XREF) analyzer, duplicate OTE coil hazard detector, and ANSI SVG ladder schematic exporter for .L5X PLC XML exports.",
+  "type": "module",
+  "bin": {
+    "l5x-inspector": "./bin/l5x-inspector.mjs"
+  },
+  "files": [
+    "bin/l5x-inspector.mjs",
+    "examples/brewery-sample.L5X",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "bun build src/cli.ts --target=node --format=esm --outfile=bin/l5x-inspector.mjs",
+    "smoke": "node bin/l5x-inspector.mjs audit --sample && node bin/l5x-inspector.mjs xref --sample Mash_Agitation_Run"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "plc",
+    "l5x",
+    "acd",
+    "ladder-logic",
+    "rll",
+    "industrial-automation",
+    "controls-engineering",
+    "xref",
+    "duplicate-coil",
+    "ot-security",
+    "static-analysis",
+    "svg"
+  ],
+  "author": "YungeG",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YungeG/l5x-inspector.git"
+  },
+  "homepage": "https://runglens.dtclens.com",
+  "bugs": {
+    "url": "https://github.com/YungeG/l5x-inspector/issues"
+  }
+}
