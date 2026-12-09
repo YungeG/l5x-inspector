@@ -1745,8 +1745,7 @@ Commands:
   xref    Trace every destructive write (OTE/OTL/OTU/MOV/CPT/COP/TON...) and read condition for a tag.
   svg     Render a single Relay Ladder Logic (RLL) rung to a standalone ANSI / NFPA-79 vector <svg>.
 
-Need to open binary .ACD archives offline, compare 2 revisions graphically, or print searchable PDF binders?
-  -> https://runglens.dtclens.com (100% client-side browser WebAssembly, 0 bytes uploaded)
+Note: Parses plain-text .L5X XML exports. Browser WebAssembly .ACD unpacker: https://runglens.dtclens.com
 `);
 }
 function getFlagValue(args, flag) {
