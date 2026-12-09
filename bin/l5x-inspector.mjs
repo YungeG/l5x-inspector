@@ -3,6 +3,7 @@
 // src/cli.ts
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { createInterface } from "node:readline";
 
 // ../runglens/src/core/rll-ast.ts
 var COMPARE_OPCODES = new Set(["EQU", "NEQ", "LES", "LEQ", "GRT", "GEQ", "LIM", "MEQ", "CMP"]);
@@ -1731,19 +1732,22 @@ Step 2 needs a confirmation from the HMI. Latching BIT_Logic[0].7 will have the 
 `;
 
 // src/cli.ts
+var VERSION = "1.1.0";
 function printHelp() {
-  console.log(`l5x-inspector v1.0.0 — Local .L5X PLC Static Analyzer, Destructive XREF & SVG Exporter
+  console.log(`l5x-inspector v${VERSION} — Local .L5X PLC Static Analyzer, Destructive XREF, SVG Exporter & MCP Server
 
 Usage:
   l5x-inspector audit <file.L5X | --sample> [--json] [--fail-on-hazards]
   l5x-inspector xref  <file.L5X | --sample> <TagName> [--writes-only] [--json]
   l5x-inspector svg   <file.L5X | --sample> --program <Name> --routine <Name> --rung <Num> [--out <file.svg>]
+  l5x-inspector mcp
 
 Commands:
   audit   Summarize controller metadata, programs/AOIs, hardware I/O modules, and program-scoped
           [MULTI-OTE] duplicate-coil hazards (exits 1 when --fail-on-hazards detects collisions).
   xref    Trace every destructive write (OTE/OTL/OTU/MOV/CPT/COP/TON...) and read condition for a tag.
   svg     Render a single Relay Ladder Logic (RLL) rung to a standalone ANSI / NFPA-79 vector <svg>.
+  mcp     Run local stdio JSON-RPC 2.0 MCP server (exposes audit, xref, and svg tools 100% offline).
 
 Note: Parses plain-text .L5X XML exports. Browser WebAssembly .ACD unpacker: https://runglens.dtclens.com
 `);
@@ -1755,23 +1759,90 @@ function getFlagValue(args, flag) {
   }
   return;
 }
-function loadXmlInput(targetArg, useSample) {
+function resolveXmlInput(targetArg, useSample) {
   if (useSample || targetArg === "--sample") {
     return { xml: SAMPLE_BREWERY_L5X, label: "brewery-sample.L5X" };
   }
   if (!targetArg || targetArg.startsWith("--")) {
-    console.error("Error: Missing .L5X file path (or pass --sample to run against the built-in industrial sample).");
-    process.exit(2);
+    throw new Error("Missing .L5X file path (or pass --sample / useSample=true to run against the built-in sample).");
   }
   if (/\.acd$/i.test(targetArg)) {
-    console.error(`Error: "${targetArg}" is a binary .ACD archive.
-` + `l5x-inspector parses plain-text .L5X XML exports in Node.js.
-` + `To unpack binary .ACD files 100% locally in WebAssembly (0 bytes uploaded) or extract .ACD -> .L5X:
-` + `  https://runglens.dtclens.com/acd-to-l5x`);
-    process.exit(2);
+    throw new Error(`"${targetArg}" is a binary .ACD archive. l5x-inspector parses plain-text .L5X XML exports in Node.js. Unpack .ACD 100% locally in WebAssembly (0 bytes uploaded) at https://runglens.dtclens.com/acd-to-l5x`);
   }
   const abs = resolve(process.cwd(), targetArg);
   return { xml: readFileSync(abs, "utf8"), label: targetArg };
+}
+function loadXmlInput(targetArg, useSample) {
+  try {
+    return resolveXmlInput(targetArg, useSample);
+  } catch (err) {
+    console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    process.exit(2);
+  }
+}
+function buildAuditPayload(xml, label) {
+  const t0 = performance.now();
+  const proj = parseL5xProject(xml);
+  const elapsedMs = Math.round((performance.now() - t0) * 10) / 10;
+  const hazards = proj.xrefSummaries.filter((s) => s.multipleOteHazard);
+  const encryptedCount = [...proj.programs, ...proj.aois].flatMap((p) => p.routines).filter((r) => r.isEncrypted).length;
+  return {
+    proj,
+    hazards,
+    encryptedCount,
+    json: {
+      source: label,
+      parseTimeMs: elapsedMs,
+      controller: proj.controller,
+      stats: proj.stats,
+      encryptedRoutineCount: encryptedCount,
+      duplicateOteHazardCount: hazards.length,
+      duplicateOteHazards: hazards.map((h) => ({
+        baseTag: h.baseTag,
+        scope: h.scope,
+        dataType: h.dataType,
+        writeCount: h.writeCount,
+        readCount: h.readCount,
+        oteLocations: proj.lookupXref(h.baseTag).filter((o) => o.opcode === "OTE" && o.access === "write").map((o) => `${o.programKind}:${o.programName}/${o.routineName}#Rung${o.rungNumber} (${o.rawOperand})`)
+      }))
+    }
+  };
+}
+function buildXrefPayload(xml, tagQuery, writesOnly) {
+  const proj = parseL5xProject(xml);
+  const qLower = tagQuery.toLowerCase();
+  const matches = proj.xrefSummaries.filter((s) => s.baseTag.toLowerCase() === qLower || s.baseTag.toLowerCase().includes(qLower));
+  return {
+    proj,
+    matches,
+    json: matches.map((m) => ({
+      ...m,
+      hits: proj.lookupXref(m.baseTag).filter((h) => !writesOnly || h.access === "write")
+    }))
+  };
+}
+function buildRungSvgResult(xml, progName, routName, rungNum) {
+  const proj = parseL5xProject(xml);
+  const container = proj.programs.find((p) => p.name.toLowerCase() === progName.toLowerCase()) || proj.aois.find((a) => a.name.toLowerCase() === progName.toLowerCase());
+  if (!container) {
+    throw new Error(`Program or AOI "${progName}" not found.`);
+  }
+  const routine = container.routines.find((r) => r.name.toLowerCase() === routName.toLowerCase());
+  if (!routine) {
+    const avail = container.routines.map((r) => `${r.name} (${r.type})`).join(", ");
+    throw new Error(`Routine "${routName}" not found inside "${container.name}". Available: ${avail}`);
+  }
+  const rung = routine.rungs.find((r) => r.number === rungNum);
+  if (!rung) {
+    throw new Error(`Rung #${rungNum} not found in ${container.name}/${routine.name}.`);
+  }
+  const lookup = proj.createTagDescriptionLookup(container.name);
+  return renderRungSvg({
+    rungNumber: rung.number,
+    rungText: rung.text,
+    rungComment: rung.comment,
+    tagDescriptions: lookup
+  });
 }
 function main() {
   const rawArgs = process.argv.slice(2);
@@ -1794,31 +1865,12 @@ function main() {
   if (cmd === "audit") {
     const failOnHazards = rest.includes("--fail-on-hazards");
     const { xml, label } = loadXmlInput(positional[0], useSample);
-    const t0 = performance.now();
-    const proj = parseL5xProject(xml);
-    const elapsedMs = Math.round((performance.now() - t0) * 10) / 10;
-    const hazards = proj.xrefSummaries.filter((s) => s.multipleOteHazard);
-    const encryptedCount = [...proj.programs, ...proj.aois].flatMap((p) => p.routines).filter((r) => r.isEncrypted).length;
+    const { proj, hazards, encryptedCount, json } = buildAuditPayload(xml, label);
     if (jsonOut) {
-      console.log(JSON.stringify({
-        source: label,
-        parseTimeMs: elapsedMs,
-        controller: proj.controller,
-        stats: proj.stats,
-        encryptedRoutineCount: encryptedCount,
-        duplicateOteHazardCount: hazards.length,
-        duplicateOteHazards: hazards.map((h) => ({
-          baseTag: h.baseTag,
-          scope: h.scope,
-          dataType: h.dataType,
-          writeCount: h.writeCount,
-          readCount: h.readCount,
-          oteLocations: proj.lookupXref(h.baseTag).filter((o) => o.opcode === "OTE" && o.access === "write").map((o) => `${o.programKind}:${o.programName}/${o.routineName}#Rung${o.rungNumber} (${o.rawOperand})`)
-        }))
-      }, null, 2));
+      console.log(JSON.stringify(json, null, 2));
     } else {
       console.log(`Controller : ${proj.controller.name} (${proj.controller.processorType || "N/A"}, v${proj.controller.softwareRevision || "?"})`);
-      console.log(`Source     : ${label} (parsed in ${elapsedMs} ms)`);
+      console.log(`Source     : ${label} (parsed in ${json.parseTimeMs} ms)`);
       console.log(`Inventory  : ${proj.stats.programCount} programs, ${proj.stats.aoiCount} AOIs, ${proj.stats.routineCount} routines, ` + `${proj.stats.totalRungCount} RLL rungs, ${proj.stats.controllerTagCount + proj.stats.programTagCount} tags, ` + `${proj.stats.udtCount} UDTs, ${proj.stats.moduleCount} I/O modules`);
       if (encryptedCount > 0 || proj.stats.nonRllRoutineCount > 0) {
         console.log(`Boundaries : ${proj.stats.nonRllRoutineCount} non-RLL routine(s) (ST/FBD/SFC), ${encryptedCount} source-protected routine(s)`);
@@ -1843,14 +1895,9 @@ function main() {
       process.exit(2);
     }
     const { xml } = loadXmlInput(fileArg, useSample);
-    const proj = parseL5xProject(xml);
-    const qLower = tagQuery.toLowerCase();
-    const matches = proj.xrefSummaries.filter((s) => s.baseTag.toLowerCase() === qLower || s.baseTag.toLowerCase().includes(qLower));
+    const { proj, matches, json } = buildXrefPayload(xml, tagQuery, writesOnly);
     if (jsonOut) {
-      console.log(JSON.stringify(matches.map((m) => ({
-        ...m,
-        hits: proj.lookupXref(m.baseTag).filter((h) => !writesOnly || h.access === "write")
-      })), null, 2));
+      console.log(JSON.stringify(json, null, 2));
       return;
     }
     if (matches.length === 0) {
@@ -1883,30 +1930,13 @@ Tag: ${m.baseTag} [${m.scope}] (${m.dataType || "unknown"})${hazardBadge} — ${
       process.exit(2);
     }
     const rungNum = Number(rungNumRaw);
-    const proj = parseL5xProject(xml);
-    const container = proj.programs.find((p) => p.name.toLowerCase() === progName.toLowerCase()) || proj.aois.find((a) => a.name.toLowerCase() === progName.toLowerCase());
-    if (!container) {
-      console.error(`Error: Program or AOI "${progName}" not found.`);
+    let svg;
+    try {
+      svg = buildRungSvgResult(xml, progName, routName, rungNum);
+    } catch (err) {
+      console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
       process.exit(2);
     }
-    const routine = container.routines.find((r) => r.name.toLowerCase() === routName.toLowerCase());
-    if (!routine) {
-      const avail = container.routines.map((r) => `${r.name} (${r.type})`).join(", ");
-      console.error(`Error: Routine "${routName}" not found inside "${container.name}". Available: ${avail}`);
-      process.exit(2);
-    }
-    const rung = routine.rungs.find((r) => r.number === rungNum);
-    if (!rung) {
-      console.error(`Error: Rung #${rungNum} not found in ${container.name}/${routine.name}.`);
-      process.exit(2);
-    }
-    const lookup = proj.createTagDescriptionLookup(container.name);
-    const svg = renderRungSvg({
-      rungNumber: rung.number,
-      rungText: rung.text,
-      rungComment: rung.comment,
-      tagDescriptions: lookup
-    });
     if (outPath) {
       const absOut = resolve(process.cwd(), outPath);
       writeFileSync(absOut, svg, "utf8");
@@ -1917,7 +1947,164 @@ Tag: ${m.baseTag} [${m.scope}] (${m.dataType || "unknown"})${hazardBadge} — ${
     }
     return;
   }
+  if (cmd === "mcp") {
+    startMcpStdioServer();
+    return;
+  }
   console.error(`Unknown command "${cmd}". Run l5x-inspector --help for usage.`);
   process.exit(2);
+}
+var MCP_TOOLS = [
+  {
+    name: "audit_l5x_controller",
+    description: "Inspect a local plain-text .L5X PLC XML export: controller metadata, programs/AOIs/UDTs/I/O module counts, and program-scoped [MULTI-OTE] duplicate-coil hazards.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        filePath: { type: "string", description: "Local path to .L5X export file" },
+        useSample: { type: "boolean", description: "Set true to inspect the built-in brewery sample controller" }
+      }
+    }
+  },
+  {
+    name: "trace_l5x_tag_xref",
+    description: "Trace every destructive write (OTE, OTL, OTU, MOV, CPT, COP, FAL, TON, CTU) and read condition for a PLC tag across programs and AOIs.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tagQuery: { type: "string", description: "Controller or program tag name (exact or substring)" },
+        filePath: { type: "string", description: "Local path to .L5X export file" },
+        useSample: { type: "boolean", description: "Set true to query the built-in brewery sample controller" },
+        writesOnly: { type: "boolean", description: "Return only destructive write instructions" }
+      },
+      required: ["tagQuery"]
+    }
+  },
+  {
+    name: "render_l5x_rung_svg",
+    description: "Render a single Relay Ladder Logic (RLL) rung from a .L5X PLC export into a standalone ANSI / NFPA-79 vector <svg> schematic.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        programName: { type: "string", description: "Program or AOI name (e.g. MashCooler_AutoLogic)" },
+        routineName: { type: "string", description: "Routine name (e.g. _04_HMI)" },
+        rungNumber: { type: "number", description: "Zero-based rung number (e.g. 0)" },
+        filePath: { type: "string", description: "Local path to .L5X export file" },
+        useSample: { type: "boolean", description: "Set true to render from the built-in brewery sample" }
+      },
+      required: ["programName", "routineName", "rungNumber"]
+    }
+  }
+];
+function writeMcpMessage(msg) {
+  process.stdout.write(`${JSON.stringify(msg)}
+`);
+}
+function startMcpStdioServer() {
+  const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+  rl.on("line", (rawLine) => {
+    const trimmed = rawLine.trim();
+    if (!trimmed)
+      return;
+    let rpc;
+    try {
+      rpc = JSON.parse(trimmed);
+    } catch {
+      writeMcpMessage({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
+      return;
+    }
+    const hasId = Object.prototype.hasOwnProperty.call(rpc, "id") && rpc.id !== undefined;
+    const id = rpc.id ?? null;
+    const method = String(rpc.method || "");
+    if (method === "notifications/initialized" || method === "notifications/cancelled")
+      return;
+    if (method === "ping") {
+      if (hasId)
+        writeMcpMessage({ jsonrpc: "2.0", id, result: {} });
+      return;
+    }
+    if (method === "initialize") {
+      writeMcpMessage({
+        jsonrpc: "2.0",
+        id,
+        result: {
+          protocolVersion: String(rpc.params?.protocolVersion || "2025-03-26"),
+          capabilities: { tools: { listChanged: false } },
+          serverInfo: { name: "l5x-inspector", version: VERSION }
+        }
+      });
+      return;
+    }
+    if (method === "resources/list") {
+      writeMcpMessage({ jsonrpc: "2.0", id, result: { resources: [] } });
+      return;
+    }
+    if (method === "prompts/list") {
+      writeMcpMessage({ jsonrpc: "2.0", id, result: { prompts: [] } });
+      return;
+    }
+    if (method === "tools/list") {
+      writeMcpMessage({ jsonrpc: "2.0", id, result: { tools: MCP_TOOLS } });
+      return;
+    }
+    if (method === "tools/call") {
+      const toolName = String(rpc.params?.name || "");
+      const args = rpc.params?.arguments || {};
+      try {
+        const useSample = Boolean(args.useSample) || !args.filePath;
+        const { xml, label } = resolveXmlInput(typeof args.filePath === "string" ? args.filePath : undefined, useSample);
+        if (toolName === "audit_l5x_controller") {
+          const { json } = buildAuditPayload(xml, label);
+          writeMcpMessage({
+            jsonrpc: "2.0",
+            id,
+            result: { content: [{ type: "text", text: JSON.stringify(json, null, 2) }] }
+          });
+          return;
+        }
+        if (toolName === "trace_l5x_tag_xref") {
+          const tagQuery = String(args.tagQuery || "").trim();
+          if (!tagQuery)
+            throw new Error("tagQuery is required.");
+          const { json } = buildXrefPayload(xml, tagQuery, Boolean(args.writesOnly));
+          writeMcpMessage({
+            jsonrpc: "2.0",
+            id,
+            result: { content: [{ type: "text", text: JSON.stringify(json, null, 2) }] }
+          });
+          return;
+        }
+        if (toolName === "render_l5x_rung_svg") {
+          const programName = String(args.programName || "");
+          const routineName = String(args.routineName || "");
+          const rungNumber = Number(args.rungNumber);
+          if (!programName || !routineName || !Number.isFinite(rungNumber)) {
+            throw new Error("programName, routineName, and finite rungNumber are required.");
+          }
+          const svg = buildRungSvgResult(xml, programName, routineName, rungNumber);
+          writeMcpMessage({
+            jsonrpc: "2.0",
+            id,
+            result: { content: [{ type: "text", text: svg }] }
+          });
+          return;
+        }
+        writeMcpMessage({ jsonrpc: "2.0", id, error: { code: -32601, message: `Unknown tool: ${toolName}` } });
+      } catch (err) {
+        writeMcpMessage({
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: true,
+            content: [{ type: "text", text: err instanceof Error ? err.message : String(err) }]
+          }
+        });
+      }
+      return;
+    }
+    if (hasId) {
+      writeMcpMessage({ jsonrpc: "2.0", id, error: { code: -32601, message: `Method not found: ${method}` } });
+    }
+  });
 }
 main();

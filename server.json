@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "io.github.YungeG/l5x-inspector",
+  "description": "Zero-dependency local MCP server & CLI for auditing .L5X PLC XML files, tracing destructive writes vs reads (XREF), detecting duplicate OTE coil hazards, and exporting ANSI ladder SVGs.",
+  "status": "active",
+  "repository": {
+    "url": "https://github.com/YungeG/l5x-inspector",
+    "source": "github"
+  },
+  "version": "1.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "github:YungeG/l5x-inspector",
+      "version": "1.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "isRequired": true
+        }
+      ]
+    }
+  ]
+}

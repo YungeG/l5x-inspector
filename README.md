@@ -62,6 +62,21 @@ jobs:
         run: npx -y github:YungeG/l5x-inspector audit ./plc/MainLine.L5X --fail-on-hazards
 ```
 
+## MCP Server Mode (Local Stdio, 100% Offline)
+
+Run `l5x-inspector` as a local zero-dependency Model Context Protocol (MCP) server for coding or troubleshooting agents (`audit_l5x_controller`, `trace_l5x_tag_xref`, `render_l5x_rung_svg`):
+
+```json
+{
+  "mcpServers": {
+    "l5x-inspector": {
+      "command": "npx",
+      "args": ["-y", "github:YungeG/l5x-inspector", "mcp"]
+    }
+  }
+}
+```
+
 ## Scope & Format Notes
 
 - **Supported**: Relay Ladder Logic (`RLL`) mnemonics, nested parallel branches, Controller & Program Tags, User-Defined Data Types (`UDTs`) with member descriptions, Add-On Instruction (`AOI`) ladder routines, and `1756`/`5069` hardware I/O module trees.
